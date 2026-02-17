@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resonance — Healing Frequencies</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Josefin+Sans:wght@100;200;300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0a0a;
+    --deep:      #0d0d0d;
+    --surface:   #161616;
+    --rim:       #2a2a2a;
+    --rim-light: #383838;
+    --glow-a:    #00c8ff;
+    --glow-b:    #00ffcc;
+    --glow-c:    #7b4fff;
+    --glow-d:    #ff6b6b;
+    --text:      #d4d4d4;
+    --text-dim:  #888888;
+    --text-faint:#444444;
+    --accent:    #00c8ff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 200;
+    min-height: 100vh;
+    overflow-x: hidden;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── BACKGROUND ── */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(30,30,30,0.6) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 30%, rgba(20,20,20,0.4) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 90%, rgba(25,25,25,0.3) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 1;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ── */
+  .app { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 60px 0 50px;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: 0.25em;
+    color: #fff;
+    text-shadow: 0 0 60px rgba(255,255,255,0.12), 0 0 120px rgba(255,255,255,0.05);
+    animation: pulse-title 6s ease-in-out infinite;
+  }
+
+  header p {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: #888888;
+    margin-top: 14px;
+    text-transform: uppercase;
+  }
+
+  @keyframes pulse-title {
+    0%,100% { text-shadow: 0 0 60px rgba(255,255,255,0.12), 0 0 120px rgba(255,255,255,0.05); }
+    50%      { text-shadow: 0 0 80px rgba(255,255,255,0.18), 0 0 160px rgba(255,255,255,0.08); }
+  }
+
+  /* ── VISUALIZER ── */
+  .visualizer-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin: 0 0 50px;
+  }
+
+  #visualizer {
+    width: 100%;
+    max-width: 700px;
+    height: 120px;
+    display: block;
+  }
+
+  /* ── MASTER CONTROLS ── */
+  .master {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .btn-play {
+    position: relative;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: 1px solid var(--rim-light);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1.6rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.04);
+  }
+
+  .btn-play:hover, .btn-play.active {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.3);
+    color: #fff;
+  }
+
+  .btn-play.active { animation: ring-pulse 2s ease-in-out infinite; }
+
+  @keyframes ring-pulse {
+    0%,100% { box-shadow: 0 0 0 2px rgba(255,255,255,0.1); }
+    50%      { box-shadow: 0 0 0 4px rgba(255,255,255,0.18); }
+  }
+
+  .master-vol {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.65rem; letter-spacing: 0.2em; color: var(--text-dim);
+    text-transform: uppercase;
+    background: var(--surface);
+    border: 1px solid var(--rim);
+    border-radius: 2px;
+    padding: 10px 18px;
+  }
+
+  /* ── SLIDERS ── */
+  input[type=range] {
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #888;
+    box-shadow: none;
+    margin-top: -5.5px;
+    transition: background 0.2s;
+  }
+
+  input[type=range]:hover::-webkit-slider-thumb {
+    background: #ccc;
+  }
+
+  input[type=range]::-webkit-slider-track {
+    height: 1px;
+    background: var(--rim-light);
+    border-radius: 1px;
+  }
+
+  .vol-slider { width: 120px; }
+
+  /* ── PRESET GRID ── */
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: #aaaaaa;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-left: 2px;
+  }
+
+  .preset-section { margin-bottom: 40px; }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  .preset-btn {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rim);
+    border-radius: 2px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-dim);
+    font-family: 'Josefin Sans', sans-serif;
+    font-weight: 200;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: all 0.25s;
+    overflow: hidden;
+  }
+
+  .preset-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--preset-color, var(--glow-a));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--rim-light);
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .preset-btn:hover::before { opacity: 0.6; }
+
+  .preset-btn.active {
+    border-color: var(--rim-light);
+    color: #e8e8e8;
+    background: rgba(255,255,255,0.04);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+  }
+
+  .preset-btn.active::before { opacity: 1; }
+
+  .preset-name { display: block; margin-bottom: 4px; color: #cccccc; }
+  .preset-hz {
+    font-size: 0.58rem;
+    color: #888888;
+    letter-spacing: 0.1em;
+  }
+  .preset-btn.active .preset-hz { color: var(--text-dim); }
+
+  .evidence-dot {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+  .ev-high  { background: var(--glow-b); box-shadow: 0 0 6px var(--glow-b); }
+  .ev-med   { background: var(--glow-a); box-shadow: 0 0 6px var(--glow-a); }
+  .ev-low   { background: var(--text-faint); }
+
+  /* ── ACTIVE TONES PANEL ── */
+  .tones-panel {
+    background: var(--surface);
+    border: 1px solid var(--rim);
+    border-radius: 2px;
+    padding: 24px;
+    margin-bottom: 40px;
+    min-height: 80px;
+  }
+
+  .tones-panel .section-label { margin-bottom: 20px; }
+
+  .tone-rows { display: flex; flex-direction: column; gap: 12px; }
+
+  .tone-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 80px 80px 32px;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rim);
+    animation: fade-in 0.4s ease;
+  }
+
+  .tone-row:last-child { border-bottom: none; }
+
+  @keyframes fade-in {
+    from { opacity:0; transform: translateY(4px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .tone-name {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: #d4d4d4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tone-freq-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: #bbbbbb;
+    letter-spacing: 0.05em;
+    min-width: 70px;
+    text-align: right;
+  }
+
+  .tone-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .tone-mute {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--rim);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-family: 'Josefin Sans', sans-serif;
+  }
+
+  .tone-mute:hover { border-color: var(--glow-d); color: var(--glow-d); }
+  .tone-mute.muted { border-color: var(--glow-d); color: var(--glow-d); background: rgba(255,107,107,0.08); }
+
+  .tone-vol-slider { width: 100%; }
+
+  .no-tones {
+    font-size: 0.65rem;
+    color: var(--text-faint);
+    letter-spacing: 0.2em;
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  /* ── BREATHING & ORBIT CONTROLS ── */
+  .fx-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .fx-card {
+    background: var(--surface);
+    border: 1px solid var(--rim);
+    border-radius: 2px;
+    padding: 20px;
+  }
+
+  .fx-card h3 {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: #aaaaaa;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .fx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .fx-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: #aaaaaa;
+    text-transform: uppercase;
+    white-space: nowrap;
+    min-width: 70px;
+  }
+
+  .fx-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .toggle-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--rim);
+    border-radius: 1px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.on {
+    border-color: var(--rim-light);
+    color: var(--text);
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: #888888;
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .fx-controls { grid-template-columns: 1fr; }
+    .tone-row { grid-template-columns: 1fr 60px 32px; }
+    .tone-freq-display, .tone-tag { display: none; }
+    .preset-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="grain"></div>
+
+<div class="app">
+
+  <header>
+    <h1>Resonance</h1>
+    <p>Healing Frequencies &nbsp;·&nbsp; Web Audio Engine</p>
+  </header>
+
+  <!-- VISUALIZER -->
+  <div class="visualizer-wrap">
+    <canvas id="visualizer"></canvas>
+  </div>
+
+  <!-- MASTER -->
+  <div class="master">
+    <button class="btn-play" id="btnPlay" onclick="togglePlay()">▶</button>
+    <div class="master-vol">
+      <span>Master</span>
+      <input type="range" class="vol-slider" id="masterVol" min="0" max="1" step="0.01" value="0.7"
+             oninput="setMasterVolume(this.value)">
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot ev-high" style="background:#aaa"></div>Evidence-backed</div>
+    <div class="legend-item"><div class="legend-dot ev-med"  style="background:#666"></div>Moderate evidence</div>
+    <div class="legend-item"><div class="legend-dot ev-low"  style="background:#444444"></div>Traditional</div>
+  </div>
+
+  <!-- PRESETS -->
+  <div class="preset-section">
+    <div class="section-label">Binaural Beats — Brainwave Entrainment</div>
+    <div class="preset-grid" id="grid-binaural"></div>
+  </div>
+
+  <div class="preset-section">
+    <div class="section-label">Solfeggio Frequencies</div>
+    <div class="preset-grid" id="grid-solfeggio"></div>
+  </div>
+
+  <div class="preset-section">
+    <div class="section-label">Harmonic &amp; Therapeutic</div>
+    <div class="preset-grid" id="grid-harmonic"></div>
+  </div>
+
+  <!-- ACTIVE TONES -->
+  <div class="tones-panel">
+    <div class="section-label">Active Tones</div>
+    <div class="tone-rows" id="toneRows">
+      <div class="no-tones">Select a preset to begin</div>
+    </div>
+  </div>
+
+  <!-- FX CONTROLS -->
+  <div class="fx-controls">
+    <div class="fx-card">
+      <h3>Volume Breathing</h3>
+      <div class="fx-row">
+        <span class="fx-label">Enabled</span>
+        <button class="toggle-btn on" id="breathToggle" onclick="toggleBreath()">On</button>
+      </div>
+      <div class="fx-row">
+        <span class="fx-label">Rate</span>
+        <input type="range" style="flex:1" min="0.05" max="0.5" step="0.01" value="0.2"
+               oninput="breathRate=parseFloat(this.value);document.getElementById('breathRateVal').textContent=this.value">
+        <span class="fx-val" id="breathRateVal">0.20</span>
+      </div>
+      <div class="fx-row">
+        <span class="fx-label">Depth</span>
+        <input type="range" style="flex:1" min="0" max="0.4" step="0.01" value="0.12"
+               oninput="breathDepth=parseFloat(this.value);document.getElementById('breathDepthVal').textContent=this.value">
+        <span class="fx-val" id="breathDepthVal">0.12</span>
+      </div>
+      <div class="fx-row">
+        <span class="fx-label">Drift</span>
+        <input type="range" style="flex:1" min="0" max="0.3" step="0.01" value="0.06"
+               oninput="driftAmount=parseFloat(this.value);document.getElementById('driftVal').textContent=this.value">
+        <span class="fx-val" id="driftVal">0.06</span>
+      </div>
+    </div>
+
+    <div class="fx-card">
+      <h3>Spatial Pan Rotation</h3>
+      <div class="fx-row">
+        <span class="fx-label">Enabled</span>
+        <button class="toggle-btn on" id="panToggle" onclick="togglePan()">On</button>
+      </div>
+      <div class="fx-row">
+        <span class="fx-label">Speed</span>
+        <input type="range" style="flex:1" min="0.01" max="0.3" step="0.005" value="0.08"
+               oninput="panSpeed=parseFloat(this.value);document.getElementById('panSpeedVal').textContent=this.value">
+        <span class="fx-val" id="panSpeedVal">0.08</span>
+      </div>
+      <div class="fx-row">
+        <span class="fx-label">Width</span>
+        <input type="range" style="flex:1" min="0" max="1" step="0.01" value="0.8"
+               oninput="panWidth=parseFloat(this.value);document.getElementById('panWidthVal').textContent=this.value">
+        <span class="fx-val" id="panWidthVal">0.80</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ============================================================
+//  WEB AUDIO ENGINE
+// ============================================================
+
+let ctx = null;
+let masterGain = null;
+let analyser = null;
+let isPlaying = false;
+let activeTones = [];
+let animFrame = null;
+let breathFrame = null;
+
+// FX state
+let breathEnabled = true;
+let panEnabled    = true;
+let breathRate    = 0.2;
+let breathDepth   = 0.12;
+let driftAmount   = 0.06;
+let panSpeed      = 0.08;
+let panWidth      = 0.8;
+
+// ---- WAVEFORMS ----
+const WAVE = { Sine:'sine', Square:'square', Sawtooth:'sawtooth', Triangle:'triangle' };
+
+// ---- PRESET DEFINITIONS ----
+const PRESETS = [
+  // BINAURAL
+  {
+    id:'DeepSleep', name:'Deep Sleep', group:'binaural',
+    hz:'2 Hz delta beat', evidence:'med',
+    color:'#00c8ff',
+    desc:'Delta binaural 2 Hz — deep sleep induction',
+    tones:[
+      {label:'Delta L',     freq:100,   vol:0.25, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Delta R',     freq:102,   vol:0.25, pan:1,    wave:'sine',     binaural:true},
+      {label:'528 Undertone',freq:528,  vol:0.08, pan:0,    wave:'sine',     orbit:true},
+    ]
+  },
+  {
+    id:'Meditation', name:'Meditation', group:'binaural',
+    hz:'6 Hz theta beat', evidence:'high',
+    color:'#00ffcc',
+    tones:[
+      {label:'Theta L',    freq:200,   vol:0.3,  pan:-1,   wave:'sine',     binaural:true},
+      {label:'Theta R',    freq:206,   vol:0.3,  pan:1,    wave:'sine',     binaural:true},
+      {label:'417 Carrier',freq:417,   vol:0.1,  pan:0,    wave:'sine',     orbit:true},
+    ]
+  },
+  {
+    id:'RelaxedFocus', name:'Relaxed Focus', group:'binaural',
+    hz:'10 Hz alpha beat', evidence:'high',
+    color:'#00ffcc',
+    tones:[
+      {label:'Alpha L',    freq:250,   vol:0.3,  pan:-1,   wave:'sine',     binaural:true},
+      {label:'Alpha R',    freq:260,   vol:0.3,  pan:1,    wave:'sine',     binaural:true},
+    ]
+  },
+  {
+    id:'SharpFocus', name:'Sharp Focus', group:'binaural',
+    hz:'20 Hz beta beat', evidence:'med',
+    color:'#00c8ff',
+    tones:[
+      {label:'Beta L',     freq:300,   vol:0.28, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Beta R',     freq:320,   vol:0.28, pan:1,    wave:'sine',     binaural:true},
+    ]
+  },
+  {
+    id:'HighPerformance', name:'High Performance', group:'binaural',
+    hz:'40 Hz gamma beat', evidence:'high',
+    color:'#00ffcc',
+    desc:'Strongest research — MIT Alzheimer\'s studies',
+    tones:[
+      {label:'Gamma L',    freq:400,   vol:0.27, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Gamma R',    freq:440,   vol:0.27, pan:1,    wave:'sine',     binaural:true},
+    ]
+  },
+  // SOLFEGGIO
+  {
+    id:'Liberation', name:'Liberation', group:'solfeggio',
+    hz:'396 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'396 Core',   freq:396,   vol:0.35, pan:0,    wave:'sine',     orbit:true},
+      {label:'396 Octave', freq:792,   vol:0.15, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'Connection', name:'Connection', group:'solfeggio',
+    hz:'417 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'417 Core',   freq:417,   vol:0.35, pan:0,    wave:'sine',     orbit:true},
+      {label:'417 Fifth',  freq:625.5, vol:0.18, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'Transformation', name:'Transformation', group:'solfeggio',
+    hz:'528 Hz', evidence:'med', color:'#00c8ff',
+    desc:'Most-studied solfeggio — anxiety reduction RCT',
+    tones:[
+      {label:'528 Core',   freq:528,   vol:0.38, pan:0,    wave:'sine'},
+      {label:'528 Fifth',  freq:792,   vol:0.2,  pan:0,    wave:'sine',     orbit:true},
+      {label:'528 Third',  freq:660,   vol:0.15, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'Harmony', name:'Harmony', group:'solfeggio',
+    hz:'639 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'639 Core',   freq:639,   vol:0.35, pan:0,    wave:'sine',     orbit:true},
+      {label:'639 Octave', freq:1278,  vol:0.12, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'Expression', name:'Expression', group:'solfeggio',
+    hz:'741 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'741 Core',   freq:741,   vol:0.35, pan:0,    wave:'sine',     orbit:true},
+      {label:'741 Sub',    freq:370.5, vol:0.2,  pan:0,    wave:'sine'},
+    ]
+  },
+  {
+    id:'Intuition', name:'Intuition', group:'solfeggio',
+    hz:'852 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'852 Core',   freq:852,   vol:0.3,  pan:0,    wave:'sine',     orbit:true},
+      {label:'852 Fifth',  freq:1278,  vol:0.14, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI*0.5},
+    ]
+  },
+  {
+    id:'Unity', name:'Unity', group:'solfeggio',
+    hz:'963 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'963 Core',   freq:963,   vol:0.28, pan:0,    wave:'sine',     orbit:true},
+      {label:'963 Sub',    freq:481.5, vol:0.18, pan:0,    wave:'sine'},
+    ]
+  },
+  // HARMONIC / THERAPEUTIC
+  {
+    id:'PerfectFifth', name:'Perfect Fifth', group:'harmonic',
+    hz:'A3 · E4 · C#5', evidence:'high', color:'#00ffcc',
+    desc:'2:3:5 consonant ratio — measurably reduces stress',
+    tones:[
+      {label:'Root A3',    freq:220,   vol:0.38, pan:0,    wave:'sine'},
+      {label:'Fifth E4',   freq:330,   vol:0.28, pan:0,    wave:'sine',     orbit:true},
+      {label:'Third C#5',  freq:550,   vol:0.2,  pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'HealingTriad', name:'Healing Triad', group:'harmonic',
+    hz:'528 · 792 · 1056 Hz', evidence:'med', color:'#00c8ff',
+    tones:[
+      {label:'528 Root',   freq:528,   vol:0.38, pan:0,    wave:'sine'},
+      {label:'528 Fifth',  freq:792,   vol:0.24, pan:0,    wave:'sine',     orbit:true},
+      {label:'528 Octave', freq:1056,  vol:0.14, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+  {
+    id:'Schumann', name:'Schumann', group:'harmonic',
+    hz:'7.83 Hz beat', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'Schumann L', freq:150,   vol:0.28, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Schumann R', freq:157.83,vol:0.28, pan:1,    wave:'sine',     binaural:true},
+      {label:'528 Ground', freq:528,   vol:0.12, pan:0,    wave:'sine',     orbit:true},
+    ]
+  },
+  {
+    id:'PainRelief', name:'Pain Relief', group:'harmonic',
+    hz:'174 Hz + delta', evidence:'med', color:'#00c8ff',
+    tones:[
+      {label:'174 Foundation',freq:174, vol:0.4, pan:0,    wave:'sine'},
+      {label:'Delta L',       freq:100, vol:0.2, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Delta R',       freq:102, vol:0.2, pan:1,    wave:'sine',     binaural:true},
+      {label:'Gamma Orbit',   freq:528, vol:0.12,pan:0,    wave:'sine',     orbit:true},
+    ]
+  },
+  {
+    id:'GriefRelease', name:'Grief Release', group:'harmonic',
+    hz:'5 Hz theta + 396 Hz', evidence:'low', color:'#7b4fff',
+    tones:[
+      {label:'Theta L',    freq:180,   vol:0.25, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Theta R',    freq:185,   vol:0.25, pan:1,    wave:'sine',     binaural:true},
+      {label:'396 Release',freq:396,   vol:0.35, pan:0,    wave:'sine',     orbit:true},
+      {label:'198 Ground', freq:198,   vol:0.2,  pan:0,    wave:'triangle'},
+      {label:'396 Drift',  freq:792,   vol:0.1,  pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI*1.5},
+    ]
+  },
+  {
+    id:'EnergyVitality', name:'Energy', group:'harmonic',
+    hz:'18 Hz beta + 741 Hz', evidence:'med', color:'#00c8ff',
+    tones:[
+      {label:'Beta L',     freq:320,   vol:0.27, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Beta R',     freq:338,   vol:0.27, pan:1,    wave:'sine',     binaural:true},
+      {label:'741 Vitality',freq:741,  vol:0.28, pan:0,    wave:'square',   orbit:true},
+      {label:'963 Crown',  freq:963,   vol:0.17, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI*0.33},
+    ]
+  },
+  {
+    id:'LucidDream', name:'Lucid Dream', group:'harmonic',
+    hz:'4.5 Hz theta + 432 Hz', evidence:'med', color:'#00c8ff',
+    desc:'Use at sleep onset — headphones required',
+    tones:[
+      {label:'Theta L',    freq:160,   vol:0.22, pan:-1,   wave:'sine',     binaural:true},
+      {label:'Theta R',    freq:164.5, vol:0.22, pan:1,    wave:'sine',     binaural:true},
+      {label:'432 Dream',  freq:432,   vol:0.18, pan:0,    wave:'sine'},
+      {label:'216 Sub',    freq:216,   vol:0.15, pan:0,    wave:'sine',     orbit:true},
+      {label:'864 Shimmer',freq:864,   vol:0.08, pan:0,    wave:'sine',     orbit:true, orbitOffset:Math.PI},
+    ]
+  },
+];
+
+// ---- INIT AUDIO CONTEXT ----
+function initAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = ctx.createGain();
+  masterGain.gain.value = 0.7;
+
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  analyser.smoothingTimeConstant = 0.85;
+
+  masterGain.connect(analyser);
+  analyser.connect(ctx.destination);
+}
+
+// ---- TONE OBJECT ----
+function createTone(def) {
+  const gainNode = ctx.createGain();
+  const panNode  = ctx.createStereoPanner();
+  const osc      = ctx.createOscillator();
+
+  osc.type      = def.wave || 'sine';
+  osc.frequency.setValueAtTime(def.freq, ctx.currentTime);
+
+  panNode.pan.setValueAtTime(def.pan || 0, ctx.currentTime);
+
+  gainNode.gain.setValueAtTime(0, ctx.currentTime);
+  gainNode.gain.linearRampToValueAtTime(def.vol, ctx.currentTime + 3.0);
+
+  osc.connect(panNode);
+  panNode.connect(gainNode);
+  gainNode.connect(masterGain);
+  osc.start();
+
+  return {
+    def,
+    osc, gainNode, panNode,
+    baseVol:   def.vol,
+    muted:     false,
+    noiseOff:  Math.random() * 1000,
+    orbitAngle: def.orbitOffset || 0,
+    orbitSpeed: 0.05 + Math.random() * 0.1,
+  };
+}
+
+function stopTone(tone) {
+  tone.gainNode.gain.setValueAtTime(tone.gainNode.gain.value, ctx.currentTime);
+  tone.gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 2.5);
+  setTimeout(() => {
+    try { tone.osc.stop(); } catch(e){}
+    tone.gainNode.disconnect();
+  }, 2600);
+}
+
+// ---- PLAY / STOP ----
+function togglePlay() {
+  if (!isPlaying) startPlayback();
+  else            stopPlayback();
+}
+
+function startPlayback() {
+  initAudio();
+  if (ctx.state === 'suspended') ctx.resume();
+  isPlaying = true;
+  document.getElementById('btnPlay').textContent = '◼';
+  document.getElementById('btnPlay').classList.add('active');
+  startBreathLoop();
+  startVisualizer();
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  document.getElementById('btnPlay').textContent = '▶';
+  document.getElementById('btnPlay').classList.remove('active');
+  activeTones.forEach(stopTone);
+  activeTones = [];
+  currentPreset = null;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  renderToneRows();
+  if (animFrame)   { cancelAnimationFrame(animFrame); animFrame = null; }
+  if (breathFrame) { clearInterval(breathFrame); breathFrame = null; }
+}
+
+// ---- PRESET LOADING ----
+let currentPreset = null;
+
+function loadPreset(preset) {
+  if (!isPlaying) startPlayback();
+
+  // Fade out old tones
+  activeTones.forEach(stopTone);
+  activeTones = [];
+
+  // Highlight button
+  currentPreset = preset.id;
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === preset.id);
+  });
+
+  // Create new tones
+  preset.tones.forEach(def => {
+    activeTones.push(createTone(def));
+  });
+
+  renderToneRows();
+}
+
+// ---- TONE ROWS UI ----
+function renderToneRows() {
+  const el = document.getElementById('toneRows');
+  if (activeTones.length === 0) {
+    el.innerHTML = '<div class="no-tones">Select a preset to begin</div>';
+    return;
+  }
+
+  el.innerHTML = activeTones.map((t, i) => `
+    <div class="tone-row" id="trow-${i}">
+      <span class="tone-name">${t.def.label}</span>
+      <input type="range" class="tone-vol-slider" min="0" max="1" step="0.005"
+             value="${t.baseVol}" oninput="setToneVol(${i}, this.value)">
+      <span class="tone-freq-display">${t.def.freq.toFixed(1)} Hz</span>
+      <span class="tone-tag">${t.def.binaural ? 'binaural' : t.def.orbit ? 'spatial' : 'tonal'}</span>
+      <button class="tone-mute" id="mute-${i}" onclick="toggleMute(${i})">M</button>
+    </div>
+  `).join('');
+}
+
+function setToneVol(i, val) {
+  if (!activeTones[i] || activeTones[i].muted) return;
+  activeTones[i].baseVol = parseFloat(val);
+  activeTones[i].gainNode.gain.setTargetAtTime(activeTones[i].baseVol, ctx.currentTime, 0.05);
+}
+
+function toggleMute(i) {
+  const t = activeTones[i];
+  if (!t) return;
+  t.muted = !t.muted;
+  t.gainNode.gain.setTargetAtTime(t.muted ? 0 : t.baseVol, ctx.currentTime, 0.05);
+  document.getElementById(`mute-${i}`).classList.toggle('muted', t.muted);
+}
+
+// ---- MASTER VOLUME ----
+function setMasterVolume(val) {
+  if (masterGain) masterGain.gain.setTargetAtTime(parseFloat(val), ctx.currentTime, 0.05);
+}
+
+// ---- BREATHING ----
+function startBreathLoop() {
+  if (breathFrame) clearInterval(breathFrame);
+  breathFrame = setInterval(() => {
+    if (!isPlaying || !breathEnabled) return;
+    const t = ctx.currentTime;
+
+    activeTones.forEach((tone, i) => {
+      if (tone.muted || tone.def.binaural) return;
+
+      // Sine breath
+      const breathSine  = Math.sin(t * breathRate * 2 * Math.PI);
+      const breathLayer = breathSine * breathDepth;
+
+      // Perlin-like drift using stacked sines
+      const driftLayer = (
+        Math.sin(t * 0.17 + tone.noiseOff) +
+        Math.sin(t * 0.31 + tone.noiseOff * 1.3) * 0.5
+      ) / 1.5 * driftAmount;
+
+      let modVol = tone.baseVol + breathLayer + driftLayer;
+      modVol = Math.max(tone.baseVol * 0.1, Math.min(tone.baseVol * 1.4, modVol));
+
+      tone.gainNode.gain.setTargetAtTime(modVol, ctx.currentTime, 0.1);
+
+      // Spatial pan orbit
+      if (panEnabled && tone.def.orbit) {
+        tone.orbitAngle += panSpeed * 0.016;
+        const pan = Math.sin(tone.orbitAngle) * panWidth;
+        tone.panNode.pan.setTargetAtTime(pan, ctx.currentTime, 0.05);
+      }
+    });
+  }, 16);
+}
+
+function toggleBreath() {
+  breathEnabled = !breathEnabled;
+  const btn = document.getElementById('breathToggle');
+  btn.textContent = breathEnabled ? 'On' : 'Off';
+  btn.classList.toggle('on', breathEnabled);
+}
+
+function togglePan() {
+  panEnabled = !panEnabled;
+  const btn = document.getElementById('panToggle');
+  btn.textContent = panEnabled ? 'On' : 'Off';
+  btn.classList.toggle('on', panEnabled);
+  if (!panEnabled) {
+    activeTones.forEach(t => {
+      if (!t.def.binaural) t.panNode.pan.setTargetAtTime(0, ctx.currentTime, 0.3);
+    });
+  }
+}
+
+// ---- VISUALIZER ----
+function startVisualizer() {
+  const canvas = document.getElementById('visualizer');
+  const ctx2   = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const bufLen = analyser.frequencyBinCount;
+  const dataArr = new Uint8Array(bufLen);
+
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(dataArr);
+
+    const W = canvas.width, H = canvas.height;
+    ctx2.clearRect(0, 0, W, H);
+
+    // Dark base
+    ctx2.fillStyle = 'rgba(10,10,10,0.4)';
+    ctx2.fillRect(0, 0, W, H);
+
+    const barW  = (W / bufLen) * 2.5;
+    const step  = Math.ceil(bufLen / (W / barW));
+
+    for (let i = 0; i < bufLen; i += step) {
+      const val   = dataArr[i] / 255;
+      const barH  = val * H * 0.85;
+      const x     = (i / bufLen) * W;
+
+      // Hue shifts from cyan to violet
+      const hue   = 180 + val * 80;
+      const alpha = 0.3 + val * 0.7;
+
+      // Glow bar
+      const grad = ctx2.createLinearGradient(x, H, x, H - barH);
+      grad.addColorStop(0,   `hsla(${hue},100%,60%,0)`);
+      grad.addColorStop(0.5, `hsla(${hue},100%,60%,${alpha * 0.5})`);
+      grad.addColorStop(1,   `hsla(${hue},100%,80%,${alpha})`);
+
+      ctx2.fillStyle = grad;
+      ctx2.fillRect(x, H - barH, barW - 1, barH);
+    }
+
+    // Center mirror line
+    ctx2.strokeStyle = 'rgba(0,200,255,0.08)';
+    ctx2.lineWidth   = 1;
+    ctx2.beginPath();
+    ctx2.moveTo(0, H / 2);
+    ctx2.lineTo(W, H / 2);
+    ctx2.stroke();
+  }
+
+  draw();
+}
+
+// ---- BUILD PRESET GRID ----
+function buildPresetGrids() {
+  const groups = { binaural:'grid-binaural', solfeggio:'grid-solfeggio', harmonic:'grid-harmonic' };
+
+  PRESETS.forEach(p => {
+    const grid = document.getElementById(groups[p.group]);
+    if (!grid) return;
+
+    const evClass = p.evidence === 'high' ? 'ev-high' : p.evidence === 'med' ? 'ev-med' : 'ev-low';
+
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.dataset.id = p.id;
+    btn.style.setProperty('--preset-color', p.color);
+    btn.innerHTML = `
+      <div class="evidence-dot ${evClass}"></div>
+      <span class="preset-name">${p.name}</span>
+      <span class="preset-hz">${p.hz}</span>
+    `;
+    btn.onclick = () => loadPreset(p);
+    grid.appendChild(btn);
+  });
+}
+
+buildPresetGrids();
+</script>
+</body>
+</html>
